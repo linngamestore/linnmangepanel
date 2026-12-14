@@ -29864,5 +29864,112 @@ html:root body:not(#z#z#z#z#z#z#z#z#z#z#z#z#z#z#z#z#z#z#z#z#z#z#z#z#z#z#z#z#z#z#
 /* only cards with no fixed-position pop-ups inside them */
 html body .user-grid-card{content-visibility:auto!important;contain-intrinsic-size:auto 90px!important}
 </style>
+<style id="layout-fix-v1">
+/* 1) Sub tabs (Dashboard / Analytics / API Balance ...): sit exactly under the floating header.
+      No overlap (tabs hidden behind header) and no gap (page cards showing through). */
+html body .top-nav-wrap{position:sticky!important;top:var(--hdr-bottom,66px)!important;z-index:110!important;margin:0!important;
+  background:var(--bg-app,#F5F6FA)!important;background-image:none!important;border:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .top-nav-wrap #sub-nav.show{position:relative!important;top:auto!important;margin:0!important;
+  padding:8px 14px 10px!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* cover the strip between the header's rounded corners and the tabs */
+html body .top-nav-wrap::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px;background:var(--bg-app,#F5F6FA);pointer-events:none}
+
+/* 2) Game editor: package list had max-height:50vh but overflow:visible, so rows spilled
+      over the Add Package / Sort / Copy Tab / Import buttons. Let the list grow naturally. */
+html body #game-editor-page #edit-packages-list,html body #edit-packages-list{max-height:none!important;height:auto!important;overflow:visible!important}
+html body #game-editor-page .pkg-actions-stack{position:relative!important;z-index:1;clear:both;margin-top:14px!important}
+html body #game-editor-page .pkg-actions-row{position:static!important;transform:none!important}
+</style>
+<script id="layout-fix-v1-js">
+(function(){
+  function upd(){
+    var h=document.querySelector('.header'); if(!h) return;
+    var t=parseFloat(getComputedStyle(h).top)||0;
+    document.documentElement.style.setProperty('--hdr-bottom',(t+h.offsetHeight)+'px');
+  }
+  window.addEventListener('load',upd); window.addEventListener('resize',upd); window.addEventListener('orientationchange',upd);
+  document.addEventListener('DOMContentLoaded',function(){
+    upd();
+    var h=document.querySelector('.header');
+    if(h&&window.ResizeObserver) new ResizeObserver(upd).observe(h);
+  });
+  setTimeout(upd,300); setTimeout(upd,1500);
+})();
+</script>
+<style id="layout-fix-v2">
+/* A) Settings cards: same coloured tile + white filled glyph as the More sheet */
+html body #settings .sc-ico{width:32px!important;height:32px!important;border-radius:9px!important;flex:none;display:inline-grid!important;place-items:center;
+  background:linear-gradient(180deg,var(--c1,#8A94F5),var(--c2,#5E65DA))!important;color:#fff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 1px 2px rgba(15,23,42,.12)!important;transition:none!important}
+html body #settings .sc-ico svg{width:19px!important;height:19px!important;fill:#fff!important;stroke:none!important}
+html body #settings .sc-head,html body #settings .sc-chevron{transition:none!important}
+html body #settings .admin-card{will-change:auto!important;transition:none!important}
+
+/* B) Per-game "Update All Costs": back again, always visible, red */
+html body #game-editor-page #pkg-apply-all-cost-btn,html body #pkg-apply-all-cost-btn{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;
+  min-height:48px;margin:10px 0 4px;border:0!important;border-radius:15px!important;color:#fff!important;font-weight:700!important;font-size:14px!important;
+  background:linear-gradient(180deg,#FF5A5F,#E5262B)!important;box-shadow:0 8px 20px -6px rgba(229,38,43,.55),inset 0 1px 0 rgba(255,255,255,.35)!important}
+html body #pkg-apply-all-cost-btn:active{transform:scale(.98);filter:brightness(.95)}
+html body #pkg-apply-all-cost-btn svg{stroke:#fff!important;width:16px!important;height:16px!important}
+</style>
+<script id="layout-fix-v2-js">
+(function(){
+  var P={
+    send:['M2.01 21L23 12 2.01 3 2 10l15 2-15 2z','#4FA8FF','#2F7BF0'],
+    camera:['M12 8.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z','#3CCFC4','#17A2A8'],
+    palette:['M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z','#BE74F0','#8F45D6'],
+    gear:['M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z','#8A94F5','#5E65DA'],
+    refresh:['M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z','#FFB04A','#F28A12'],
+    bell:['M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z','#FF6B82','#E8334F'],
+    trash:['M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z','#FF6B82','#E8334F'],
+    shield:['M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z','#5FD068','#2DB84B'],
+    'trending-up':['M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z','#4CC9F0','#2B8FE0'],
+    tag:['M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z','#FFC94D','#F2A20C'],
+    lock:['M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z','#8A94F5','#5E65DA'],
+    key:['M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z','#FFC94D','#F2A20C'],
+    users:['M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z','#4FA8FF','#2F7BF0'],
+    warning:['M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z','#FF6B82','#E8334F']
+  };
+  var K={sociallinks:'send',homebanner:'camera',branding:'palette',panelprefs:'gear',maintenance:'gear',orderrouting:'refresh',push:'bell',walletcleanup:'trash',walletdebit:'shield',costmigrate:'shield','autoprice':'trending-up','autoprice-sell':'tag',adminlogin:'lock','2fa':'shield',adminpin:'key',accounts:'users',danger:'warning'};
+  function keyOf(c){
+    if(c.id==='admin-accounts-card') return 'accounts';
+    if(c.id&&c.id.indexOf('settings-card-')===0) return c.id.slice(14);
+    var t=((c.querySelector('.sc-title')||{}).textContent||'');
+    if(/push notif/i.test(t)) return 'push';
+    return /border:\s*1px solid rgba\(250,\s*62/.test(c.getAttribute('style')||'')?'danger':'';
+  }
+  function restyle(){
+    var st=document.getElementById('settings'); if(!st) return;
+    st.querySelectorAll('.sc-ico:not([data-pv])').forEach(function(sp){
+      var c=sp.closest('.admin-card'); var p=P[K[c?keyOf(c):'']||'gear'];
+      sp.setAttribute('data-pv','1');
+      sp.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p[0]+'"/></svg>';
+      sp.style.setProperty('--c1',p[1]); sp.style.setProperty('--c2',p[2]);
+    });
+  }
+  function init(){
+    restyle();
+    var st=document.getElementById('settings');
+    if(st&&window.MutationObserver) new MutationObserver(restyle).observe(st,{childList:true,subtree:true});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+  setTimeout(init,400);
+
+  // Per-game "Update All Costs": with nothing pending it checks live prices first; tap again to apply.
+  function wrap(){
+    var orig=window.applyAllCostUpdates; if(!orig||orig.__w) return;
+    var f=function(){
+      var pending=Array.from(document.querySelectorAll('.pkg-cost-update-btn')).filter(function(u){return u.dataset.newCost!==undefined&&u.style.display!=='none';});
+      if(!pending.length){ if(window.checkLivePriceChanges) window.checkLivePriceChanges(); return; }
+      orig();
+      var l=document.getElementById('pkg-apply-all-cost-label'); if(l) l.innerText='Update All Costs';
+    };
+    f.__w=1; window.applyAllCostUpdates=f;
+  }
+  window.addEventListener('load',function(){wrap();setTimeout(wrap,500);});
+  setTimeout(wrap,800);
+})();
+</script>
 </body>
 </html>
