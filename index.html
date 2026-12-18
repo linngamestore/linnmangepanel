@@ -3695,10 +3695,10 @@ html body #edit-packages-list .pkg-summary-price-text{text-overflow:clip!importa
             <!-- ALL TIME — server-side totals (orders + archive); tap any card to refresh -->
             <div class="dash-section-label">All time</div>
             <div class="stat-grid">
-                <div class="stat-card" style="cursor:pointer;" onclick="refreshOverviewMoney(true);refreshAllTimeStats(true)"><div class="stat-card-top"><span class="stat-card-label">Wallet top-up</span></div><div class="stat-card-value" id="stat-deposit">...</div><div class="stat-card-sub"><span class="stat-card-sub-text" id="stat-deposit-sub">Balance + Used · tap to refresh</span></div></div>
-                <div class="stat-card" style="cursor:pointer;" onclick="refreshOverviewMoney(true);refreshAllTimeStats(true)"><div class="stat-card-top"><span class="stat-card-label">Orders</span></div><div class="stat-card-value" id="stat-all-orders">...</div><div class="stat-card-sub"><span class="stat-card-sub-text" id="stat-all-orders-sub">All orders · tap to refresh</span></div></div>
-                <div class="stat-card" style="cursor:pointer;" onclick="refreshOverviewMoney(true);refreshAllTimeStats(true)"><div class="stat-card-top"><span class="stat-card-label">Spent</span></div><div class="stat-card-value" id="stat-total-spend">...</div><div class="stat-card-sub"><span class="stat-card-sub-text" id="stat-total-spend-sub">All users · Success orders</span></div></div>
-                <div class="stat-card" style="cursor:pointer;" onclick="refreshOverviewMoney(true);refreshAllTimeStats(true)"><div class="stat-card-top"><span class="stat-card-label">Profit</span></div><div class="stat-card-value" id="stat-all-profit">...</div><div class="stat-card-sub"><span class="stat-card-sub-text" id="stat-all-profit-sub">Estimated · tap to refresh</span></div></div>
+                <div class="stat-card"><div class="stat-card-top"><span class="stat-card-label">Wallet top-up</span></div><div class="stat-card-value" id="stat-deposit">...</div><div class="stat-card-sub"><span class="stat-card-sub-text" id="stat-deposit-sub">Balance + Used · tap to refresh</span></div></div>
+                <div class="stat-card"><div class="stat-card-top"><span class="stat-card-label">Orders</span></div><div class="stat-card-value" id="stat-all-orders">...</div><div class="stat-card-sub"><span class="stat-card-sub-text" id="stat-all-orders-sub">All orders · tap to refresh</span></div></div>
+                <div class="stat-card"><div class="stat-card-top"><span class="stat-card-label">Spent</span></div><div class="stat-card-value" id="stat-total-spend">...</div><div class="stat-card-sub"><span class="stat-card-sub-text" id="stat-total-spend-sub">All users · Success orders</span></div></div>
+                <div class="stat-card"><div class="stat-card-top"><span class="stat-card-label">Profit</span></div><div class="stat-card-value" id="stat-all-profit">...</div><div class="stat-card-sub"><span class="stat-card-sub-text" id="stat-all-profit-sub">Estimated · tap to refresh</span></div></div>
             </div>
             <!-- Old cards (Total Orders / Customers / Userlist / current-balance total) are kept as hidden holders so existing code that writes to them keeps working. -->
             <div style="display:none;"><span id="stat-total-orders"></span><span id="stat-total-orders-sub"></span><span id="stat-total-customers"></span><span id="stat-total-users"></span><span id="stat-total-wallet"></span><span id="stat-total-wallet-sub"></span></div>
@@ -3733,54 +3733,60 @@ html body #edit-packages-list .pkg-summary-price-text{text-overflow:clip!importa
             <div id="ov-detail"></div>
         </div>
 
-        <!-- API BALANCE PAGE — live provider balances (G2Bulk / JCPlays). -->
+        <!-- API BALANCE PAGE — wallet style: hero total, one row per provider (tap = full details), activity list.
+             Existing ids (an-*-balance-display, an-*-rate-note, api-bal-cur-toggle, api-tx-*, g2bulk-tx-*, jcplays-tx-*) are kept
+             because the balance / transaction code writes to them. Detail sheet is built by the ux-polish-v1 script. -->
         <div id="analytics" class="page-section">
             <h2 class="title-header">
                 <span>API Balance</span>
-                <span style="display:flex;gap:6px;align-items:center;">
-                    <span id="api-bal-cur-toggle" style="display:inline-flex;border:1px solid var(--border-glass);border-radius:999px;overflow:hidden;">
-                        <button type="button" data-cur="USD" onclick="setApiBalCur('USD')" style="border:none;background:transparent;color:var(--text-secondary);padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;">USD</button>
-                        <button type="button" data-cur="MMK" onclick="setApiBalCur('MMK')" style="border:none;background:transparent;color:var(--text-secondary);padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;">MMK</button>
-                    </span>
-                    <button class="btn btn-outline btn-sm" onclick="renderAnalytics()">Refresh</button>
-                </span>
+                <button class="btn btn-outline btn-sm" onclick="renderAnalytics()">Refresh</button>
             </h2>
 
-            <div class="stat-grid" style="margin-top:0;display:flex;flex-direction:column;gap:12px;">
-                <div class="stat-card" style="width:100%;box-sizing:border-box;padding:18px 16px;">
-                    <div class="stat-card-top">
-                        <span class="stat-card-label">G2Bulk</span>
-                        <div class="stat-card-icon" style="background:#7C3AED;"><svg class="ui-icon" style="color:#fff;"><use href="#icon-g2bulk"></use></svg></div>
-                    </div>
-                    <div class="stat-card-value" id="an-g2bulk-balance-display" style="color:var(--accent);font-size:28px;line-height:1.2;">—</div>
-                    <div class="stat-card-sub"><span class="stat-card-sub-text" id="an-g2bulk-rate-note" onclick="openG2BulkModal()" style="cursor:pointer;text-decoration:underline dotted;"></span></div>
+            <div class="wl-hero" id="wl-hero">
+                <div class="wl-hero-top">
+                    <span class="wl-hero-label">Total balance</span>
+                    <span id="api-bal-cur-toggle" class="wl-seg">
+                        <button type="button" data-cur="USD" onclick="setApiBalCur('USD')">USD</button>
+                        <button type="button" data-cur="MMK" onclick="setApiBalCur('MMK')">MMK</button>
+                    </span>
                 </div>
-                <div class="stat-card" style="width:100%;box-sizing:border-box;padding:18px 16px;">
-                    <div class="stat-card-top">
-                        <span class="stat-card-label">JCPlays</span>
-                        <div class="stat-card-icon" style="background:#16A34A;"><svg class="ui-icon"><use href="#icon-key"></use></svg></div>
-                    </div>
-                    <div class="stat-card-value" id="an-jcplays-balance-display" style="color:var(--accent);font-size:28px;line-height:1.2;">—</div>
-                    <div class="stat-card-sub"><span class="stat-card-sub-text" id="an-jcplays-rate-note" onclick="openJCPlaysModal()" style="cursor:pointer;text-decoration:underline dotted;"></span></div>
-                </div>
-
+                <div class="wl-hero-amt" id="wl-total">—</div>
+                <div class="wl-hero-pill" id="wl-total-sub">Loading…</div>
+                <div class="wl-hero-foot"><span id="wl-total-foot">2 providers</span><span>Tap a provider for details</span></div>
             </div>
 
-            <div class="admin-card api-tx-card" style="margin-top:14px;">
-                <div class="sc-head" style="cursor:default;"><span class="sc-title">Transactions</span></div>
-                <div class="nt-seg" id="api-tx-seg" style="margin:10px 0 12px;">
-                    <button type="button" class="on" data-tx="g2bulk" onclick="apiTxTab('g2bulk')">G2Bulk</button>
-                    <button type="button" data-tx="jcplays" onclick="apiTxTab('jcplays')">JCPlays</button>
+            <div class="wl-list">
+                <div class="wl-row" role="button" tabindex="0" data-prov="g2bulk">
+                    <span class="wl-ico" style="--c1:#8B5CF6;--c2:#6D28D9;"><svg class="ui-icon"><use href="#icon-g2bulk"></use></svg></span>
+                    <span class="wl-mid"><span class="wl-name">G2Bulk <i class="wl-tag" id="wl-g2bulk-tag" hidden></i></span><span class="wl-sub" id="wl-g2bulk-sub">—</span></span>
+                    <span class="wl-end"><b id="an-g2bulk-balance-display">—</b><span class="wl-sub" id="wl-g2bulk-alt"></span></span>
+                    <span id="an-g2bulk-rate-note" hidden></span>
+                </div>
+                <div class="wl-row" role="button" tabindex="0" data-prov="jcplays">
+                    <span class="wl-ico" style="--c1:#22C55E;--c2:#15803D;"><svg class="ui-icon"><use href="#icon-key"></use></svg></span>
+                    <span class="wl-mid"><span class="wl-name">JCPlays <i class="wl-tag" id="wl-jcplays-tag" hidden></i></span><span class="wl-sub" id="wl-jcplays-sub">—</span></span>
+                    <span class="wl-end"><b id="an-jcplays-balance-display">—</b><span class="wl-sub" id="wl-jcplays-alt"></span></span>
+                    <span id="an-jcplays-rate-note" hidden></span>
+                </div>
+            </div>
+
+            <div class="wl-card api-tx-card" id="wl-activity">
+                <div class="wl-card-head">
+                    <span class="wl-card-title">Activity</span>
+                    <div class="nt-seg" id="api-tx-seg">
+                        <button type="button" class="on" data-tx="g2bulk" onclick="apiTxTab('g2bulk')">G2Bulk</button>
+                        <button type="button" data-tx="jcplays" onclick="apiTxTab('jcplays')">JCPlays</button>
+                    </div>
                 </div>
                 <div id="api-tx-g2bulk">
                     <input type="hidden" id="g2bulk-tx-chevron-dummy">
                     <div id="g2bulk-tx-body" style="display:block;">
-                        <button class="btn btn-outline" id="g2bulk-tx-refresh-btn" onclick="loadG2BulkTransactions()" style="margin-bottom:10px;">Load / Refresh</button>
+                        <button class="wl-link" id="g2bulk-tx-refresh-btn" onclick="loadG2BulkTransactions()">Load / Refresh</button>
                         <div id="g2bulk-tx-list"></div>
                     </div>
                 </div>
                 <div id="api-tx-jcplays" style="display:none;">
-                    <button class="btn btn-outline" id="jcplays-tx-refresh-btn" onclick="loadJCPlaysTransactions()" style="margin-bottom:10px;">Refresh</button>
+                    <button class="wl-link" id="jcplays-tx-refresh-btn" onclick="loadJCPlaysTransactions()">Refresh</button>
                     <div id="jcplays-tx-list"></div>
                 </div>
             </div>
@@ -4739,8 +4745,8 @@ html body #edit-packages-list .pkg-summary-price-text{text-overflow:clip!importa
             <div class="wl-strip" id="topup-summary"></div>
 
             <div class="quick-topup-grid">
-                <input type="text" id="manual-topup-uid" placeholder="Enter Customer UID or Email" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="window.onManualTopupUidInput && window.onManualTopupUidInput()">
-                <input type="number" id="manual-topup-amount" placeholder="Enter Amount" inputmode="numeric">
+                <input type="text" id="manual-topup-uid" placeholder="UID or Email" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="window.onManualTopupUidInput && window.onManualTopupUidInput()">
+                <input type="number" id="manual-topup-amount" placeholder="Amount" inputmode="numeric">
                 <div class="wl-chips" id="topup-quick-amounts">
                     <button type="button" class="wl-chip" data-no-busy onclick="setManualTopupAmount(5000)">5,000</button>
                     <button type="button" class="wl-chip" data-no-busy onclick="setManualTopupAmount(10000)">10,000</button>
@@ -4764,7 +4770,7 @@ html body #edit-packages-list .pkg-summary-price-text{text-overflow:clip!importa
             <div class="dw-filters">
             <div class="admin-search-wrap">
                 <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                <input type="text" id="topup-search" placeholder="Search Top-ups..." autocomplete="off" oninput="searchDebounce(renderTopupsList)">
+                <input type="text" id="topup-search" placeholder="Search" autocomplete="off" oninput="searchDebounce(renderTopupsList)">
             </div>
             <div class="date-filter-wrap">
                 <button type="button" class="date-filter-trigger" id="topup-date-trigger" onclick="openDateRangeModal('topup')" aria-label="Filter by date">
@@ -5681,7 +5687,7 @@ window.showPage = function (p) { const r = sp.apply(this, arguments); if (p === 
 
                 <div class="ud-wallet">
                     <div class="ud-wallet-h"><b>Deduct from wallet</b><span>Current balance is in the profile card</span></div>
-                    <div class="ud-wallet-row"><input type="number" id="ud-deduct-amount" placeholder="Enter Amount" inputmode="numeric"><button class="btn btn-danger-outline" onclick="deductCurrentUserWallet()">Deduct</button></div>
+                    <div class="ud-wallet-row"><input type="number" id="ud-deduct-amount" placeholder="Amount" inputmode="numeric"><button class="btn btn-danger-outline" onclick="deductCurrentUserWallet()">Deduct</button></div>
                     <div class="ud-chips"><button type="button" data-no-busy onclick="document.getElementById('ud-deduct-amount').value=1000">1,000</button><button type="button" data-no-busy onclick="document.getElementById('ud-deduct-amount').value=5000">5,000</button><button type="button" data-no-busy onclick="document.getElementById('ud-deduct-amount').value=10000">10,000</button><button type="button" data-no-busy onclick="document.getElementById('ud-deduct-amount').value=50000">50,000</button></div>
                 </div>
 
@@ -12943,6 +12949,7 @@ window.showPage = function (p) { const r = sp.apply(this, arguments); if (p === 
         // Weekly/Monthly are rolling windows ending now, compared with the window right before.
         function ovPeriod() { try { return localStorage.getItem('linn_ov_period') || 'daily'; } catch (e) { return 'daily'; } }
         function ovMs(t) { return t ? (typeof t.toMillis === 'function' ? t.toMillis() : (new Date(t).getTime() || 0)) : 0; }
+        window.__dashApi = { orders: () => ORDERS, cost: resolveOrderCost, ms: ovMs }; // used by the dashboard detail sheet
         function ovRange() {
             const p = ovPeriod(), d = new Date(), day = 86400000;
             const t0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
@@ -23370,6 +23377,8 @@ return `
                 { id: 'g2bulk', val: g2bulkLastBalance, rate: Number(G2BULK_SETTINGS.usdRate) || 4500, note: 'G2Bulk rate', nonUsd: g2cur !== 'USD' ? g2cur : '' },
                 { id: 'jcplays', val: jcplaysLastBalance, rate: jcplaysRate(), note: Number(JCPLAYS_SETTINGS.usdRate) > 0 ? 'JCPlays rate' : 'G2Bulk rate (shared)', nonUsd: '' }
             ];
+            window.__apiBalData = { cur, rows: rows.map((r, i) => ({ id: r.id, val: r.val, rate: r.rate, note: r.note, nonUsd: r.nonUsd,
+                alert: Number((i === 0 ? G2BULK_SETTINGS : JCPLAYS_SETTINGS).lowBalanceAlert) || 0 })) };
             rows.forEach(r => {
                 const el = document.getElementById('an-' + r.id + '-balance-display');
                 if (el && typeof r.val === 'number' && isFinite(r.val)) {
@@ -23384,6 +23393,7 @@ return `
                 b.style.background = on ? 'var(--accent)' : 'transparent';
                 b.style.color = on ? '#fff' : 'var(--text-secondary)';
             });
+            document.dispatchEvent(new CustomEvent('apibal:update'));
         }
         window.renderApiBalanceCards = renderApiBalanceCards;
         setTimeout(renderApiBalanceCards, 0);
@@ -25745,7 +25755,7 @@ html body .empty-msg { animation: none; line-height: 1.55}
   document.addEventListener('touchend', function () {
     if (!tracking) return; tracking = false;
     if (pull < TH) { paint(0); return; }
-    if (!isDataPage(pageId())) { paint(0); if (typeof window.adminReload === 'function') window.adminReload(); return; }
+    if (!isDataPage(pageId())) { paint(0); return; } // was: full page reload on any pull at the top of other pages (caused random reloads while scrolling)
     busy = true; ptr.classList.add('spin'); label.textContent = 'Refreshing...'; ptr.style.opacity = 1; ptr.style.transform = 'translate(-50%, 6px)';
     var jobs = [];
     try { if (typeof window.fetchOrders === 'function') jobs.push(window.fetchOrders()); } catch (e) {}
@@ -29969,6 +29979,458 @@ html body #pkg-apply-all-cost-btn svg{stroke:#fff!important;width:16px!important
   }
   window.addEventListener('load',function(){wrap();setTimeout(wrap,500);});
   setTimeout(wrap,800);
+})();
+</script>
+<style id="ux-polish-v1">
+/* ===== ux-polish-v1: smaller dashboard counts · wallet-style API Balance · detail sheets · layout rhythm ===== */
+:root{--dash-count:14px;--dash-count-hero:20px;--ux-blue1:#1D4ED8;--ux-blue2:#2563EB;--ux-cyan:#38BDF8}
+
+/* ---- 1) Dashboard counts: smaller (change --dash-count / --dash-count-hero to taste) ---- */
+html:root body:not(#_p1#_p2#_p3#_p4#_p5#_p6#_p7#_p8#_p9) #dashboard .stat-card .stat-card-value{font-size:var(--dash-count)!important;font-weight:600!important;line-height:1.25!important;margin:2px 0 3px!important;letter-spacing:-.1px!important}
+html:root body:not(#_p1#_p2#_p3#_p4#_p5#_p6#_p7#_p8#_p9) #dashboard .stat-card.kpi-hero .stat-card-value{font-size:var(--dash-count-hero)!important;font-weight:700!important}
+html:root body:not(#_p1#_p2#_p3#_p4#_p5#_p6#_p7#_p8#_p9) #dashboard .stat-card{padding:10px 12px!important}
+html:root body:not(#_p1#_p2#_p3#_p4#_p5#_p6#_p7#_p8#_p9) #dashboard .stat-card .stat-card-label{font-size:11px!important}
+html:root body:not(#_p1#_p2#_p3#_p4#_p5#_p6#_p7#_p8#_p9) #dashboard .stat-card .stat-card-sub-text{font-size:10.5px!important}
+html body #dashboard .stat-card{cursor:pointer;-webkit-tap-highlight-color:transparent}
+html body #dashboard .stat-card::before{content:"";position:absolute;right:10px;top:10px;width:6px;height:6px;border-right:1.6px solid currentColor;border-top:1.6px solid currentColor;transform:rotate(45deg);opacity:.28;pointer-events:none}
+html body #dashboard .stat-card{position:relative}
+html body #dashboard .dash-section-label{margin:18px 2px 8px}
+
+/* ---- 2) Wallet-style API Balance ---- */
+html body #analytics{padding-bottom:110px}
+html body .wl-hero{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;
+  margin:2px 0 12px;padding:16px 18px 14px;border-radius:28px;min-height:176px;
+  background:radial-gradient(110% 80% at 88% -10%,rgba(56,189,248,.95) 0%,rgba(56,189,248,0) 62%),linear-gradient(135deg,var(--ux-blue1) 0%,var(--ux-blue2) 50%,var(--ux-cyan) 100%);
+  box-shadow:0 18px 34px -18px rgba(37,99,235,.75),inset 0 1px 0 rgba(255,255,255,.28)}
+html body .wl-hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 1px,transparent 1px 46px);pointer-events:none}
+html body .wl-hero>*{position:relative}
+html body .wl-hero-top{width:100%;display:flex;align-items:center;justify-content:space-between}
+html body .wl-hero-label{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;opacity:.85}
+html body .wl-seg{display:inline-flex;padding:2px;border-radius:999px;background:rgba(255,255,255,.18)}
+html body .wl-seg button{border:0!important;background:transparent!important;color:rgba(255,255,255,.8)!important;padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer}
+html body .wl-seg button.on{background:#fff!important;color:var(--ux-blue2)!important}
+html body .wl-hero-amt{margin:14px 0 8px;font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .wl-hero-amt small{font-size:.62em;font-weight:600;opacity:.8;margin-left:2px}
+html body .wl-hero-pill{padding:5px 13px;border-radius:999px;background:rgba(255,255,255,.2);font-size:12.5px;font-weight:600;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+html body .wl-hero-foot{margin-top:auto;padding-top:14px;width:100%;display:flex;justify-content:space-between;font-size:11.5px;opacity:.78}
+
+html body .wl-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+html body .wl-row{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:22px;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  background:var(--surface);border:1px solid var(--border-glass);box-shadow:var(--shadow-soft);transition:transform .12s ease}
+html body .wl-row:active{transform:scale(.985)}
+html body .wl-ico{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,var(--c1,#60A5FA),var(--c2,#2563EB));box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+html body .wl-ico svg{width:23px;height:23px;color:#fff;stroke:#fff;fill:none}
+html body .wl-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+html body .wl-name{font-size:15.5px;font-weight:600;color:var(--text-strong);display:flex;align-items:center;gap:6px}
+html body .wl-sub{font-size:11.5px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .wl-tag{font-style:normal;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;color:#C2263B;background:rgba(251,113,133,.18)}
+html body .wl-end{display:flex;flex-direction:column;align-items:flex-end;gap:3px;max-width:48%;min-width:0}
+html body .wl-end b{font-size:15.5px!important;font-weight:600!important;color:var(--text-strong)!important;font-variant-numeric:tabular-nums;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+html body .wl-card{border-radius:26px;padding:14px 16px 8px;background:var(--surface);border:1px solid var(--border-glass);box-shadow:var(--shadow-soft)}
+html body .wl-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+html body .wl-card-title{font-size:16px;font-weight:600;color:var(--accent)}
+html body .wl-link{border:0;background:transparent;color:var(--accent);font-size:12.5px;font-weight:600;padding:6px 0;cursor:pointer}
+html body :is(#wl-activity,.ux-sheet) .tx-row{display:flex;align-items:center;gap:12px;padding:10px 0;margin:0;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
+html body :is(#wl-activity,.ux-sheet) .tx-row-icon{flex:none;width:44px;height:44px;border-radius:50%!important;display:grid;place-items:center}
+html body :is(#wl-activity,.ux-sheet) .tx-row-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+html body :is(#wl-activity,.ux-sheet) .tx-row-title{font-size:14.5px;font-weight:600;color:var(--text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body :is(#wl-activity,.ux-sheet) .tx-row-sub{font-size:11.5px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body :is(#wl-activity,.ux-sheet) .tx-row-amount{font-size:14.5px;font-weight:600;white-space:nowrap}
+
+/* ---- 3) Detail sheet (API provider + dashboard cards) ---- */
+.ux-ov{position:fixed;inset:0;z-index:10060;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,12,24,.5);animation:uxOv .18s ease both}
+.ux-sheet{width:100%;max-width:520px;max-height:88vh;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;
+  background:var(--surface-strong,var(--bg-app,#fff));color:var(--text-primary);border-radius:28px 28px 0 0;padding:10px 16px calc(22px + env(safe-area-inset-bottom,0px));
+  box-shadow:0 -18px 40px -16px rgba(0,0,0,.4);animation:uxUp .24s cubic-bezier(.2,.8,.25,1) both}
+.ux-grab{width:40px;height:4px;border-radius:4px;background:var(--fill-soft,rgba(120,120,140,.3));margin:0 auto 10px}
+.ux-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.ux-head .wl-ico{width:42px;height:42px}
+.ux-title{flex:1;min-width:0;font-size:17px;font-weight:700;color:var(--text-strong)}
+.ux-title small{display:block;font-size:11.5px;font-weight:500;color:var(--text-muted);margin-top:1px}
+.ux-x{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:var(--fill-soft);color:var(--text-secondary);font-size:18px;line-height:1;cursor:pointer}
+.ux-big{border-radius:22px;padding:16px;margin-bottom:12px;color:#fff;background:linear-gradient(135deg,var(--ux-blue1),var(--ux-blue2) 55%,var(--ux-cyan))}
+.ux-big .l{font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;opacity:.85}
+.ux-big .v{font-size:30px;font-weight:700;margin:6px 0 2px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;word-break:break-word}
+.ux-big .s{font-size:12.5px;opacity:.85}
+.ux-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.ux-cell{padding:10px 12px;border-radius:16px;background:var(--bg-subtle-2,var(--fill-soft));min-width:0}
+.ux-cell span{display:block;font-size:10.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--text-muted);margin-bottom:3px}
+.ux-cell b{display:block;font-size:13.5px;font-weight:600;color:var(--text-strong);overflow-wrap:anywhere}
+.ux-cell b.ok{color:#12905A}.ux-cell b.bad{color:#D6304A}
+.ux-actions{display:flex;gap:8px;margin-bottom:14px}
+.ux-btn{flex:1;min-height:42px;border-radius:14px;border:1px solid var(--border-glass);background:var(--surface);color:var(--text-strong);font-size:13.5px;font-weight:600;cursor:pointer}
+.ux-btn.pri{border:0;color:#fff;background:linear-gradient(135deg,var(--ux-blue1),var(--ux-blue2))}
+.ux-btn:disabled{opacity:.6}
+.ux-sec{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin:6px 2px 4px}
+.ux-empty{font-size:12.5px;color:var(--text-muted);text-align:center;padding:16px 0;margin:0}
+.ux-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.ux-chip{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--fill-soft);color:var(--text-secondary)}
+.ux-chip b{color:var(--text-strong);margin-left:3px}
+.ux-or{display:flex;align-items:center;gap:11px;padding:9px 0;border-top:1px solid var(--border-glass)}
+.ux-or:first-child{border-top:0}
+.ux-dot{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700}
+.ux-dot.ok{background:rgba(52,211,153,.18);color:#12905A}.ux-dot.bad{background:rgba(251,113,133,.18);color:#D6304A}.ux-dot.wait{background:rgba(251,191,36,.2);color:#B7791F}
+.ux-or .m{flex:1;min-width:0}.ux-or .m b{display:block;font-size:13.5px;font-weight:600;color:var(--text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ux-or .m span{display:block;font-size:11.5px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ux-or .a{flex:none;font-size:13.5px;font-weight:600;color:var(--text-strong);text-align:right;font-variant-numeric:tabular-nums}
+.ux-or .a.neg{color:#D6304A}
+.ux-bar{height:5px;border-radius:5px;background:var(--fill-soft);margin-top:5px;overflow:hidden}.ux-bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--ux-blue2),var(--ux-cyan))}
+@keyframes uxUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes uxOv{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ux-sheet,.ux-ov{animation:none}}
+
+/* ---- 4) Layout rhythm: loosen the cramped package form, tighten the empty gaps in the game editor ---- */
+html:root body:not(#_p1#_p2#_p3#_p4#_p5#_p6#_p7#_p8#_p9#_p10#_p11) .pkg-card{gap:12px 8px!important;padding:16px!important}
+html:root body:not(#_p1#_p2#_p3#_p4#_p5#_p6#_p7#_p8#_p9#_p10#_p11) .pkg-card .pkg-row-pricing{gap:8px!important;align-items:flex-end!important}
+html:root body:not(#_p1#_p2#_p3#_p4#_p5#_p6#_p7#_p8#_p9#_p10#_p11) .pkg-card .pkg-price-field label{font-size:10.5px!important;font-weight:600!important;letter-spacing:.02em!important;color:var(--text-muted)!important;margin:0 0 5px!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+html:root body:not(#_p1#_p2#_p3#_p4#_p5#_p6#_p7#_p8#_p9#_p10#_p11) .pkg-card :is(input,select){min-height:40px!important;padding:8px 10px!important;border-radius:12px!important;font-size:13px!important}
+html:root body:not(#_p1#_p2#_p3#_p4#_p5#_p6#_p7#_p8#_p9#_p10#_p11) .pkg-card input::placeholder{color:var(--text-muted);opacity:.65;font-weight:400}
+html:root body:not(#_p1#_p2#_p3#_p4#_p5#_p6#_p7#_p8#_p9#_p10#_p11) #edit-packages-list{gap:8px!important;min-height:0!important;margin-bottom:0!important;padding-bottom:0!important}
+html:root body:not(#_p1#_p2#_p3#_p4#_p5#_p6#_p7#_p8#_p9#_p10#_p11) #game-editor-page .pkg-actions-stack{margin-top:16px!important;gap:10px!important}
+html:root body:not(#_p1#_p2#_p3#_p4#_p5#_p6#_p7#_p8#_p9#_p10#_p11) #game-editor-page .pkg-actions-label{margin:4px 2px 0!important}
+html body :is(input,textarea)::placeholder{color:var(--text-muted);opacity:.7}
+
+/* ---- 5) User list: smaller, normal-weight names · stop scroll jumping ---- */
+html:root body:not(#_f1#_f2#_f3#_f4#_f5#_f6#_f7#_f8#_f9#_f10#_f11#_f12#_f13#_f14#_f15) #user-list .ugc2-namerow h5,
+html:root body:not(#_f1#_f2#_f3#_f4#_f5#_f6#_f7#_f8#_f9#_f10#_f11#_f12#_f13#_f14#_f15) .user-grid-card .ugc2-main h5{font-size:13px!important;font-weight:500!important;line-height:1.3!important}
+html:root body:not(#_f1#_f2#_f3#_f4#_f5#_f6#_f7#_f8#_f9#_f10#_f11#_f12#_f13#_f14#_f15) #user-list .ugc2-main .ugc-id{font-size:11px!important}
+html:root body:not(#_f1#_f2#_f3#_f4#_f5#_f6#_f7#_f8#_f9#_f10#_f11#_f12#_f13#_f14#_f15) #user-list .ugc2-side b{font-size:12.5px!important;font-weight:600!important}
+/* cards were estimated at 90px but are ~140px tall, so the page height kept changing while scrolling → tabs/cards jumped */
+html body .user-grid-card{content-visibility:visible!important;contain-intrinsic-size:none!important}
+html,body{overflow-anchor:none;overscroll-behavior-y:none}
+
+/* ---- 6) Game editor: compact action buttons, footer (Delete / Save Game) lower ---- */
+html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page .pkg-actions-stack{gap:6px!important;margin-top:12px!important}
+html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page .pkg-actions-row{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin:0 0 4px!important;padding:0!important}
+html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page .pkg-actions-row>.btn,html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page .pkg-actions-row .btn{height:36px!important;min-height:36px!important;padding:0 6px!important;border-radius:11px!important;font-size:12px!important;font-weight:600!important;gap:4px!important;flex-direction:row!important;box-shadow:none!important}
+html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page .pkg-actions-row .btn svg{width:13px!important;height:13px!important}
+html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page .pkg-actions-stack .resync-pct-control{grid-column:1/-1;display:flex!important;align-items:center;min-height:38px;padding:2px 4px!important;border-radius:11px!important}
+html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page .pkg-actions-stack .resync-pct-btn{width:28px!important;height:28px!important}
+html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page .pkg-actions-stack .resync-pct-go{height:28px!important;min-height:28px!important;padding:0 10px!important;font-size:12px!important;border-radius:9px!important}
+html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page .pkg-actions-label{margin:2px 4px 0!important;font-size:10.5px!important}
+html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page #pkg-apply-all-cost-btn{min-height:40px!important;margin:6px 0 2px!important;font-size:13px!important;border-radius:12px!important}
+html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page .modal-footer{bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;padding:8px!important;border-radius:18px!important}
+html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page .modal-footer .btn{height:42px!important;min-height:42px!important;font-size:13.5px!important;border-radius:13px!important}
+html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+
+/* ---- 7) Coloured, compact top tabs (sub-nav) ---- */
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) .sub-nav .sub-nav-item{--t:#4F46E5;height:30px!important;min-height:30px!important;padding:0 11px!important;gap:5px!important;font-size:12px!important;font-weight:600!important;border-radius:999px!important;box-shadow:none!important;
+  background:color-mix(in srgb,var(--t) 14%,var(--surface,#fff))!important;color:var(--t)!important;border:0!important;display:inline-flex!important;align-items:center;flex:0 0 auto;line-height:1}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) .sub-nav .sub-nav-item svg{width:14px!important;height:14px!important;stroke:currentColor!important}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) .sub-nav .sub-nav-item:nth-child(8n+2){--t:#2563EB}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) .sub-nav .sub-nav-item:nth-child(8n+3){--t:#0D9488}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) .sub-nav .sub-nav-item:nth-child(8n+4){--t:#EA580C}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) .sub-nav .sub-nav-item:nth-child(8n+5){--t:#DB2777}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) .sub-nav .sub-nav-item:nth-child(8n+6){--t:#7C3AED}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) .sub-nav .sub-nav-item:nth-child(8n+7){--t:#16A34A}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) .sub-nav .sub-nav-item:nth-child(8n+8){--t:#0891B2}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) .sub-nav .sub-nav-item.active{background:var(--t)!important;color:#fff!important;box-shadow:0 6px 12px -6px var(--t)!important}
+html body #sub-nav.show,html body .sub-nav{gap:6px!important;padding-top:6px!important;padding-bottom:8px!important}
+
+/* ---- 8) Wallet top-up list: clean, fully visible detail rows ---- */
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) #topups-container>.admin-card{padding:0!important;overflow:visible!important;animation:none!important;opacity:1!important;transform:none!important;height:auto!important;min-height:0!important;border-radius:14px!important}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) #topups-container>.admin-card .oc-top{display:flex!important;align-items:center!important;gap:10px!important;padding:10px 12px!important;margin:0!important;min-height:56px;position:static!important;transform:none!important}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) #topups-container .oc-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) #topups-container .oc-game-name{font-size:14px!important;font-weight:600!important;color:var(--text-strong)!important;line-height:1.25}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) #topups-container .oc-meta{font-size:11.5px!important;color:var(--text-muted)!important;line-height:1.3}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) #topups-container .oc-status{flex:0 0 auto;display:flex!important;flex-direction:row!important;align-items:center!important;gap:6px!important}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) #topups-container .oc-quick{margin:0!important;padding:8px 12px 10px!important;border-top:1px solid var(--border-glass)}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) #topups-container .od-card{background:var(--surface-strong,#fff)!important}
+/* top-up detail popup: readable cells */
+html body .od-overlay .od-card .od-cell{background:var(--bg-subtle-2,var(--fill-soft))!important;border-radius:12px!important;padding:9px 12px!important}
+html body .od-overlay .od-card .od-label{font-size:10.5px!important;font-weight:600!important;letter-spacing:.03em;text-transform:uppercase;color:var(--text-muted)!important}
+html body .od-overlay .od-card .od-value{font-size:13.5px!important;font-weight:600!important;color:var(--text-strong)!important;overflow-wrap:anywhere}
+</style>
+
+<style id="ux-polish-v1-layer">
+/* same !important rules inside the existing cascade layer (layered !important beats unlayered !important) */
+@layer soft-glass{
+html:root body:not(#_p1#_p2#_p3#_p4#_p5#_p6#_p7#_p8#_p9) #dashboard .stat-card .stat-card-value{font-size:var(--dash-count)!important;font-weight:600!important;line-height:1.25!important;margin:2px 0 3px!important;letter-spacing:-.1px!important}
+html:root body:not(#_p1#_p2#_p3#_p4#_p5#_p6#_p7#_p8#_p9) #dashboard .stat-card.kpi-hero .stat-card-value{font-size:var(--dash-count-hero)!important;font-weight:700!important}
+html:root body:not(#_p1#_p2#_p3#_p4#_p5#_p6#_p7#_p8#_p9) #dashboard .stat-card{padding:10px 12px!important}
+html:root body:not(#_p1#_p2#_p3#_p4#_p5#_p6#_p7#_p8#_p9) #dashboard .stat-card .stat-card-label{font-size:11px!important}
+html:root body:not(#_p1#_p2#_p3#_p4#_p5#_p6#_p7#_p8#_p9) #dashboard .stat-card .stat-card-sub-text{font-size:10.5px!important}
+html body .wl-seg button{border:0!important;background:transparent!important;color:rgba(255,255,255,.8)!important;padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer}
+html body .wl-seg button.on{background:#fff!important;color:var(--ux-blue2)!important}
+html body .wl-end b{font-size:15.5px!important;font-weight:600!important;color:var(--text-strong)!important;font-variant-numeric:tabular-nums;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body :is(#wl-activity,.ux-sheet) .tx-row{display:flex;align-items:center;gap:12px;padding:10px 0;margin:0;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
+html body :is(#wl-activity,.ux-sheet) .tx-row-icon{flex:none;width:44px;height:44px;border-radius:50%!important;display:grid;place-items:center}
+html:root body:not(#_p1#_p2#_p3#_p4#_p5#_p6#_p7#_p8#_p9#_p10#_p11) .pkg-card{gap:12px 8px!important;padding:16px!important}
+html:root body:not(#_p1#_p2#_p3#_p4#_p5#_p6#_p7#_p8#_p9#_p10#_p11) .pkg-card .pkg-row-pricing{gap:8px!important;align-items:flex-end!important}
+html:root body:not(#_p1#_p2#_p3#_p4#_p5#_p6#_p7#_p8#_p9#_p10#_p11) .pkg-card .pkg-price-field label{font-size:10.5px!important;font-weight:600!important;letter-spacing:.02em!important;color:var(--text-muted)!important;margin:0 0 5px!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+html:root body:not(#_p1#_p2#_p3#_p4#_p5#_p6#_p7#_p8#_p9#_p10#_p11) .pkg-card :is(input,select){min-height:40px!important;padding:8px 10px!important;border-radius:12px!important;font-size:13px!important}
+html:root body:not(#_p1#_p2#_p3#_p4#_p5#_p6#_p7#_p8#_p9#_p10#_p11) #edit-packages-list{gap:8px!important;min-height:0!important;margin-bottom:0!important;padding-bottom:0!important}
+html:root body:not(#_p1#_p2#_p3#_p4#_p5#_p6#_p7#_p8#_p9#_p10#_p11) #game-editor-page .pkg-actions-stack{margin-top:16px!important;gap:10px!important}
+html:root body:not(#_p1#_p2#_p3#_p4#_p5#_p6#_p7#_p8#_p9#_p10#_p11) #game-editor-page .pkg-actions-label{margin:4px 2px 0!important}
+html:root body:not(#_f1#_f2#_f3#_f4#_f5#_f6#_f7#_f8#_f9#_f10#_f11#_f12#_f13#_f14#_f15) #user-list .ugc2-namerow h5,
+html:root body:not(#_f1#_f2#_f3#_f4#_f5#_f6#_f7#_f8#_f9#_f10#_f11#_f12#_f13#_f14#_f15) .user-grid-card .ugc2-main h5{font-size:13px!important;font-weight:500!important;line-height:1.3!important}
+html:root body:not(#_f1#_f2#_f3#_f4#_f5#_f6#_f7#_f8#_f9#_f10#_f11#_f12#_f13#_f14#_f15) #user-list .ugc2-main .ugc-id{font-size:11px!important}
+html:root body:not(#_f1#_f2#_f3#_f4#_f5#_f6#_f7#_f8#_f9#_f10#_f11#_f12#_f13#_f14#_f15) #user-list .ugc2-side b{font-size:12.5px!important;font-weight:600!important}
+html body .user-grid-card{content-visibility:visible!important;contain-intrinsic-size:none!important}
+html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page .pkg-actions-stack{gap:6px!important;margin-top:12px!important}
+html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page .pkg-actions-row{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin:0 0 4px!important;padding:0!important}
+html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page .pkg-actions-row>.btn,html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page .pkg-actions-row .btn{height:36px!important;min-height:36px!important;padding:0 6px!important;border-radius:11px!important;font-size:12px!important;font-weight:600!important;gap:4px!important;flex-direction:row!important;box-shadow:none!important}
+html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page .pkg-actions-row .btn svg{width:13px!important;height:13px!important}
+html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page .pkg-actions-stack .resync-pct-control{grid-column:1/-1;display:flex!important;align-items:center;min-height:38px;padding:2px 4px!important;border-radius:11px!important}
+html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page .pkg-actions-stack .resync-pct-btn{width:28px!important;height:28px!important}
+html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page .pkg-actions-stack .resync-pct-go{height:28px!important;min-height:28px!important;padding:0 10px!important;font-size:12px!important;border-radius:9px!important}
+html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page .pkg-actions-label{margin:2px 4px 0!important;font-size:10.5px!important}
+html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page #pkg-apply-all-cost-btn{min-height:40px!important;margin:6px 0 2px!important;font-size:13px!important;border-radius:12px!important}
+html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page .modal-footer{bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;padding:8px!important;border-radius:18px!important}
+html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page .modal-footer .btn{height:42px!important;min-height:42px!important;font-size:13.5px!important;border-radius:13px!important}
+html:root body:not(#_g1#_g2#_g3#_g4#_g5#_g6#_g7#_g8#_g9#_g10#_g11#_g12#_g13#_g14#_g15#_g16#_g17#_g18) #game-editor-page{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) .sub-nav .sub-nav-item{--t:#4F46E5;height:30px!important;min-height:30px!important;padding:0 11px!important;gap:5px!important;font-size:12px!important;font-weight:600!important;border-radius:999px!important;box-shadow:none!important;
+  background:color-mix(in srgb,var(--t) 14%,var(--surface,#fff))!important;color:var(--t)!important;border:0!important;display:inline-flex!important;align-items:center;flex:0 0 auto;line-height:1}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) .sub-nav .sub-nav-item svg{width:14px!important;height:14px!important;stroke:currentColor!important}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) .sub-nav .sub-nav-item.active{background:var(--t)!important;color:#fff!important;box-shadow:0 6px 12px -6px var(--t)!important}
+html body #sub-nav.show,html body .sub-nav{gap:6px!important;padding-top:6px!important;padding-bottom:8px!important}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) #topups-container>.admin-card{padding:0!important;overflow:visible!important;animation:none!important;opacity:1!important;transform:none!important;height:auto!important;min-height:0!important;border-radius:14px!important}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) #topups-container>.admin-card .oc-top{display:flex!important;align-items:center!important;gap:10px!important;padding:10px 12px!important;margin:0!important;min-height:56px;position:static!important;transform:none!important}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) #topups-container .oc-game-name{font-size:14px!important;font-weight:600!important;color:var(--text-strong)!important;line-height:1.25}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) #topups-container .oc-meta{font-size:11.5px!important;color:var(--text-muted)!important;line-height:1.3}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) #topups-container .oc-status{flex:0 0 auto;display:flex!important;flex-direction:row!important;align-items:center!important;gap:6px!important}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) #topups-container .oc-quick{margin:0!important;padding:8px 12px 10px!important;border-top:1px solid var(--border-glass)}
+html:root body:not(#_h1#_h2#_h3#_h4#_h5#_h6#_h7#_h8#_h9#_h10#_h11#_h12#_h13#_h14#_h15#_h16#_h17#_h18#_h19) #topups-container .od-card{background:var(--surface-strong,#fff)!important}
+html body .od-overlay .od-card .od-cell{background:var(--bg-subtle-2,var(--fill-soft))!important;border-radius:12px!important;padding:9px 12px!important}
+html body .od-overlay .od-card .od-label{font-size:10.5px!important;font-weight:600!important;letter-spacing:.03em;text-transform:uppercase;color:var(--text-muted)!important}
+html body .od-overlay .od-card .od-value{font-size:13.5px!important;font-weight:600!important;color:var(--text-strong)!important;overflow-wrap:anywhere}
+}
+</style>
+<script id="ux-polish-v1-js">
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id);};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+  var nf=function(n){return Math.round(Number(n)||0).toLocaleString();};
+  var usd=function(v){return '$'+Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});};
+
+  /* ================= A) Placeholders for inputs that have none ================= */
+  var BY_ID={
+    'tfa-login-code':'000000','tfa-setup-code':'000000','tfa-disable-code':'000000','recovery-code-input':'000000',
+    'recovery-email-input':'name@example.com','admin-pin-gate-input':'PIN','sc-pin-in':'PIN',
+    'maint-reason-input':'Reason (optional)','action-dialog-note':'Note (optional)',
+    'order-routing-minutes':'Minutes','price-margin-pct-input':'Margin %',
+    'edit-game-margin':'Margin %','edit-game-redeem-link':'Redeem link',
+    'edit-game-disabled-reason':'Reason (optional)','add-category-label':'Category name',
+    'fest-v-url':'Video URL','ft-json':'Theme JSON','evA-gn':'Number'
+  };
+  var BY_CLASS={'pkg-cost':'Cost MMK','pkg-price':'Price MMK','pkg-cost-usd':'Cost USD',
+    'hb-custom-input':'Image / link URL'};
+  var SKIP={hidden:1,checkbox:1,radio:1,file:1,range:1,color:1,date:1,time:1,'datetime-local':1,month:1,week:1,button:1,submit:1,reset:1,image:1};
+  function labelOf(el){
+    var t='';
+    try{
+      if(el.id){var l=document.querySelector('label[for="'+el.id.replace(/"/g,'\\"')+'"]');if(l)t=l.textContent;}
+      if(!t){var pl=el.closest('label');if(pl)t=pl.textContent;}
+      if(!t){var p=el.previousElementSibling;if(p&&/^(LABEL|SPAN|DIV|P|B)$/.test(p.tagName)&&p.children.length===0)t=p.textContent;}
+      if(!t){var g=el.parentElement&&el.parentElement.querySelector(':scope > label');if(g)t=g.textContent;}
+      if(!t)t=el.getAttribute('aria-label')||el.getAttribute('title')||'';
+    }catch(e){}
+    return t.replace(/\s+/g,' ').replace(/[:：*]+$/,'').trim();
+  }
+  function hint(el){
+    var id=el.id||'';if(BY_ID[id])return BY_ID[id];
+    for(var k in BY_CLASS){if(el.classList.contains(k))return BY_CLASS[k];}
+    if(/^fest-[a-z]-hex$/.test(id))return '#RRGGBB';
+    var ty=(el.getAttribute('type')||'text').toLowerCase();
+    if(ty==='url')return 'https://…';
+    if(ty==='email'||el.getAttribute('inputmode')==='email')return 'name@example.com';
+    if(ty==='tel')return 'e.g. 09 123 456 789';
+    var lb=labelOf(el);
+    if(lb&&lb.length<=38)return lb;
+    return ty==='number'?'Number':'';
+  }
+  function fill(el){
+    if(!el||!el.matches||!el.matches('input,textarea'))return;
+    var ty=(el.getAttribute('type')||'text').toLowerCase();if(SKIP[ty])return;
+    var cur=el.getAttribute('placeholder');
+    if(cur&&!/^[—–\-.…\s]+$/.test(cur)){
+      var sh=cur.replace(/^Enter\s+(a |an |the |your )?/i,'').replace(/[.…]+$/,'').trim();
+      if(sh&&sh!==cur){sh=sh.charAt(0).toUpperCase()+sh.slice(1);el.setAttribute('placeholder',sh);}
+      return;
+    }
+    var h=hint(el);if(h)el.setAttribute('placeholder',h);
+  }
+  function fillAll(root){
+    if(!root||root.nodeType!==1)return;
+    if(root.matches&&root.matches('input,textarea'))fill(root);
+    var q=root.querySelectorAll?root.querySelectorAll('input,textarea'):[];
+    for(var i=0;i<q.length;i++)fill(q[i]);
+  }
+  var queue=[],raf=0;
+  function flush(){raf=0;var q=queue;queue=[];q.forEach(fillAll);}
+  function initPH(){
+    fillAll(document.body);
+    new MutationObserver(function(ms){
+      ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)queue.push(n);});});
+      if(queue.length&&!raf)raf=requestAnimationFrame(flush);
+    }).observe(document.body,{childList:true,subtree:true});
+  }
+
+  /* ================= shared bottom sheet ================= */
+  function closeSheet(){var o=$('ux-ov');if(o)o.remove();document.removeEventListener('keydown',onKey);}
+  function onKey(e){if(e.key==='Escape')closeSheet();}
+  function openSheet(headHtml,bodyHtml){
+    closeSheet();
+    var o=document.createElement('div');o.className='ux-ov';o.id='ux-ov';
+    o.innerHTML='<div class="ux-sheet" role="dialog" aria-modal="true"><div class="ux-grab"></div><div class="ux-head">'+headHtml+
+      '<button type="button" class="ux-x" aria-label="Close">×</button></div><div id="ux-body">'+bodyHtml+'</div></div>';
+    o.addEventListener('click',function(e){if(e.target===o||e.target.closest('.ux-x'))closeSheet();});
+    document.body.appendChild(o);document.addEventListener('keydown',onKey);
+    return o;
+  }
+  window.uxCloseSheet=closeSheet;
+
+  /* ================= B) API Balance: wallet render + provider details ================= */
+  var NAMES={g2bulk:'G2Bulk',jcplays:'JCPlays'};
+  var ICON={g2bulk:['#icon-g2bulk','#8B5CF6','#6D28D9'],jcplays:['#icon-key','#22C55E','#15803D']};
+  function bigAmt(cur,val){return cur==='MMK'?nf(val)+'<small>MMK</small>':(function(){var s=usd(val).split('.');return s[0]+'<small>.'+s[1]+'</small>';})();}
+  function wlRender(){
+    var d=window.__apiBalData;if(!d)return;
+    var cur=d.cur,sumUsd=0,sumMmk=0,ok=0;
+    d.rows.forEach(function(r){
+      var good=typeof r.val==='number'&&isFinite(r.val);
+      var sub=$('wl-'+r.id+'-sub'),alt=$('wl-'+r.id+'-alt'),tag=$('wl-'+r.id+'-tag');
+      if(sub)sub.textContent='1 USD = '+nf(r.rate)+' MMK';
+      if(good&&!r.nonUsd){ok++;sumUsd+=r.val;sumMmk+=r.val*r.rate;}
+      if(alt)alt.textContent=(good&&!r.nonUsd)?(cur==='MMK'?usd(r.val):nf(r.val*r.rate)+' MMK'):'';
+      if(tag){var low=good&&r.alert>0&&r.val<r.alert;tag.hidden=!low;tag.textContent='Low';}
+    });
+    var t=$('wl-total'),p=$('wl-total-sub'),f=$('wl-total-foot');
+    if(t)t.innerHTML=ok?bigAmt(cur,cur==='MMK'?sumMmk:sumUsd):'—';
+    if(p)p.textContent=ok?(cur==='MMK'?'≈ '+usd(sumUsd):'≈ '+nf(sumMmk)+' MMK'):'No balance loaded yet';
+    if(f)f.textContent=ok+' of '+d.rows.length+' providers';
+    document.querySelectorAll('#api-bal-cur-toggle button').forEach(function(b){b.classList.toggle('on',b.dataset.cur===cur);});
+  }
+  function statusOf(id){
+    var el=$('an-'+id+'-balance-display'),t=(el&&el.textContent||'').trim();
+    if(/^Error/i.test(t))return['Error','bad',t];
+    if(/^No /i.test(t))return['Not set up','bad',t];
+    if(/^Loading|^—$|^\.\.\./i.test(t)||!t)return['Loading…','',t];
+    return['Connected','ok',t];
+  }
+  function wlFill(id){
+    var d=window.__apiBalData||{cur:'USD',rows:[]};
+    var r=d.rows.filter(function(x){return x.id===id;})[0]||{};
+    var good=typeof r.val==='number'&&isFinite(r.val),isUsd=good&&!r.nonUsd;
+    var st=statusOf(id),unit=id==='jcplays'?'Points (1 pt = 1 USD)':(r.nonUsd||'USD');
+    var main=$('an-'+id+'-balance-display'),mainTxt=main?main.textContent:'—';
+    var big=$('ux-big-v'),sub=$('ux-big-s'),g=$('ux-grid');
+    if(big)big.textContent=mainTxt;
+    if(sub)sub.textContent=isUsd?(d.cur==='MMK'?usd(r.val):nf(r.val*r.rate)+' MMK'):(st[2]&&st[0]!=='Connected'?'':'');
+    if(g)g.innerHTML=
+      '<div class="ux-cell"><span>Status</span><b class="'+st[1]+'">'+esc(st[0])+'</b></div>'+
+      '<div class="ux-cell"><span>Unit</span><b>'+esc(unit)+'</b></div>'+
+      '<div class="ux-cell"><span>Balance (USD)</span><b>'+(good?usd(r.val):'—')+'</b></div>'+
+      '<div class="ux-cell"><span>Balance (MMK)</span><b>'+(isUsd?nf(r.val*r.rate)+' MMK':'—')+'</b></div>'+
+      '<div class="ux-cell"><span>Rate used</span><b>1 USD = '+nf(r.rate||0)+' MMK</b></div>'+
+      '<div class="ux-cell"><span>Low-balance alert</span><b>'+(r.alert>0?'below '+(id==='jcplays'?nf(r.alert)+' pts':usd(r.alert)):'Off')+'</b></div>';
+  }
+  function wlTx(id){
+    var box=$('ux-tx');if(!box)return;
+    box.innerHTML='<p class="ux-empty">Loading…</p>';
+    var run=id==='g2bulk'?window.loadG2BulkTransactions:window.loadJCPlaysTransactions;
+    var srcId=id==='g2bulk'?'g2bulk-tx-list':'jcplays-tx-list';
+    Promise.resolve(run&&run()).catch(function(){}).then(function(){
+      var src=$(srcId),b=$('ux-tx');if(!src||!b)return;
+      var rows=src.querySelectorAll('.tx-row');
+      b.innerHTML=rows.length?Array.prototype.slice.call(rows,0,10).map(function(x){return x.outerHTML;}).join(''):'<p class="ux-empty">'+(src.textContent.trim()||'No activity yet.')+'</p>';
+    });
+  }
+  window.wlOpen=function(id){
+    var ic=ICON[id]||ICON.g2bulk;
+    openSheet('<span class="wl-ico" style="--c1:'+ic[1]+';--c2:'+ic[2]+'"><svg class="ui-icon"><use href="'+ic[0]+'"></use></svg></span>'+
+      '<div class="ux-title">'+NAMES[id]+'<small>Provider wallet details</small></div>',
+      '<div class="ux-big"><div class="l">Balance</div><div class="v" id="ux-big-v">—</div><div class="s" id="ux-big-s"></div></div>'+
+      '<div class="ux-grid" id="ux-grid"></div>'+
+      '<div class="ux-actions"><button type="button" class="ux-btn pri" id="ux-refresh">Refresh balance</button><button type="button" class="ux-btn" id="ux-settings">Edit settings</button></div>'+
+      '<div class="ux-sec">Recent activity</div><div id="ux-tx"></div>');
+    wlFill(id);
+    $('ux-refresh').onclick=function(){
+      var b=this;b.disabled=true;b.textContent='Refreshing…';
+      var f=id==='g2bulk'?window.refreshG2BulkBalance:window.refreshJCPlaysBalance;
+      Promise.resolve(f&&f(true)).catch(function(){}).then(function(){b.disabled=false;b.textContent='Refresh balance';wlFill(id);wlTx(id);});
+    };
+    $('ux-settings').onclick=function(){closeSheet();var f=id==='g2bulk'?window.openG2BulkModal:window.openJCPlaysModal;if(f)f();};
+    wlTx(id);
+  };
+  document.addEventListener('apibal:update',function(){wlRender();var o=$('ux-ov');if(o&&$('ux-grid')){var cur=window.__uxProv;if(cur)wlFill(cur);}});
+  document.addEventListener('click',function(e){
+    var r=e.target.closest&&e.target.closest('.wl-row');if(!r)return;
+    window.__uxProv=r.dataset.prov;window.wlOpen(r.dataset.prov);
+  });
+  document.addEventListener('keydown',function(e){
+    if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('wl-row')){e.preventDefault();e.target.click();}
+  });
+  // load the Activity list when the page opens
+  function hookPage(){
+    var pg=$('analytics');if(!pg)return;
+    var was=false;
+    new MutationObserver(function(){
+      var on=pg.classList.contains('active');
+      if(on&&!was){wlRender();var g=$('g2bulk-tx-list');if(g&&!g.children.length&&window.apiTxTab)window.apiTxTab('g2bulk');}
+      was=on;
+    }).observe(pg,{attributes:true,attributeFilter:['class']});
+  }
+
+  /* ================= C) Dashboard cards → details ================= */
+  function todayOrders(){
+    var A=window.__dashApi;if(!A)return[];
+    var n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
+    return Object.values(A.orders()||{}).filter(function(o){
+      try{if(window.matchesCurrentStore&&!window.matchesCurrentStore(o))return false;return A.ms(o.timestamp)>=t0;}catch(e){return false;}
+    }).sort(function(a,b){return A.ms(b.timestamp)-A.ms(a.timestamp);});
+  }
+  function orow(o,mode){
+    var A=window.__dashApi,st=o.status||'',cls=st==='Success'?'ok':st==='Fail'?'bad':'wait';
+    var ico=st==='Success'?'✓':st==='Fail'?'✕':'…';
+    var tm='';try{tm=new Date(A.ms(o.timestamp)).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}catch(e){}
+    var who=o.userName||o.userPhone||'';var amt=nf(o.price)+' MMK',neg='';
+    if(mode==='profit'){var c=A.cost(o);if(c===null||c===undefined)amt='—';else{var pr=(Number(o.price)||0)-c;amt=(pr>=0?'+':'')+nf(pr);if(pr<0)neg=' neg';}}
+    return '<div class="ux-or"><span class="ux-dot '+cls+'">'+ico+'</span><div class="m"><b>'+esc(o.game||'Order')+(o.itemAmount?' · '+esc(o.itemAmount):'')+'</b><span>'+esc(tm)+(who?' · '+esc(who):'')+' · '+esc(st)+'</span></div><div class="a'+neg+'">'+esc(amt)+'</div></div>';
+  }
+  function list(arr,mode,empty){
+    if(!arr.length)return '<p class="ux-empty">'+esc(empty||'Nothing here yet today.')+'</p>';
+    var out=arr.slice(0,40).map(function(o){return orow(o,mode);}).join('');
+    if(arr.length>40)out+='<p class="ux-empty">+ '+(arr.length-40)+' more — see the Orders page</p>';
+    return out;
+  }
+  function chips(pairs){return '<div class="ux-chips">'+pairs.map(function(p){return '<span class="ux-chip">'+esc(p[0])+'<b>'+esc(p[1])+'</b></span>';}).join('')+'</div>';}
+  function dashSheet(card){
+    var lab=(card.querySelector('.stat-card-label')||{}).textContent||'Details';
+    var ve=card.querySelector('.stat-card-value'),val=ve?ve.textContent.trim():'—',id=ve?ve.id:'';
+    var se=card.querySelector('.stat-card-sub'),sub=se?se.textContent.replace(/\s+/g,' ').trim():'';
+    var os=todayOrders(),ok=os.filter(function(o){return o.status==='Success';}),
+        fail=os.filter(function(o){return o.status==='Fail';}),
+        wait=os.filter(function(o){return o.status==='Pending'||o.status==='Processing';});
+    var body='<div class="ux-big"><div class="l">'+esc(lab)+'</div><div class="v">'+esc(val)+'</div><div class="s">'+esc(sub)+'</div></div>',refresh='';
+    if(id==='stat-total-sales'){body+=chips([['Successful',ok.length],['Orders today',os.length]])+'<div class="ux-sec">Successful orders today</div>'+list(ok,'',"No successful orders yet today.");}
+    else if(id==='stat-total-profit'){body+=chips([['Counted',ok.length]])+'<div class="ux-sec">Profit per order</div>'+list(ok,'profit',"No successful orders yet today.")+'<p class="ux-empty">“—” = order could not be matched to a package cost, so it is left out of the total.</p>';}
+    else if(id==='stat-today'){body+=chips([['Done',ok.length],['Failed',fail.length],['In progress',wait.length]])+'<div class="ux-sec">All orders today</div>'+list(os,'');}
+    else if(id==='stat-td-rate'){body+=chips([['Done',ok.length],['Failed',fail.length],['In progress',wait.length]])+'<div class="ux-sec">Failed orders</div>'+list(fail,'',"No failed orders today 🎉");}
+    else if(id==='stat-td-prog'){body+='<div class="ux-sec">Waiting / in progress</div>'+list(wait,'',"Nothing waiting right now.");}
+    else if(id==='stat-td-game'){
+      var g={};ok.forEach(function(o){var k=o.game||'Other';(g[k]=g[k]||{n:0,v:0});g[k].n++;g[k].v+=Number(o.price)||0;});
+      var ks=Object.keys(g).sort(function(a,b){return g[b].v-g[a].v;}),mx=ks.length?g[ks[0]].v||1:1;
+      body+='<div class="ux-sec">Games by revenue today</div>'+(ks.length?ks.map(function(k,i){
+        return '<div class="ux-or"><span class="ux-dot ok">'+(i+1)+'</span><div class="m"><b>'+esc(k)+'</b><span>'+g[k].n+' order'+(g[k].n>1?'s':'')+'</span><div class="ux-bar"><i style="width:'+Math.max(4,Math.round(g[k].v/mx*100))+'%"></i></div></div><div class="a">'+nf(g[k].v)+' MMK</div></div>';}).join(''):'<p class="ux-empty">No orders yet today.</p>');}
+    else if(/^stat-(deposit|all-orders|total-spend|all-profit)$/.test(id)){refresh='<div class="ux-actions"><button type="button" class="ux-btn pri" id="ux-dash-refresh">Refresh totals</button></div>';body+=refresh+'<p class="ux-empty">All-time totals come from the server (orders + archive).</p>';}
+    openSheet('<div class="ux-title">'+esc(lab)+'<small>'+(/^stat-(deposit|all-)/.test(id)||id==='stat-total-spend'?'All time':'Today')+'</small></div>',body);
+    var rb=$('ux-dash-refresh');
+    if(rb)rb.onclick=function(){var b=this;b.disabled=true;b.textContent='Refreshing…';
+      Promise.resolve().then(function(){if(window.refreshOverviewMoney)window.refreshOverviewMoney(true);if(window.refreshAllTimeStats)window.refreshAllTimeStats(true);})
+      .catch(function(){}).then(function(){setTimeout(function(){closeSheet();},900);});};
+  }
+  function initDash(){
+    document.querySelectorAll('#dashboard .stat-card').forEach(function(c){c.setAttribute('role','button');c.setAttribute('tabindex','0');});
+    var d=$('dashboard');if(!d)return;
+    d.addEventListener('click',function(e){var c=e.target.closest('.stat-card');if(c&&d.contains(c))dashSheet(c);});
+    d.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('stat-card')){e.preventDefault();dashSheet(e.target);}});
+  }
+
+  function init(){initPH();hookPage();initDash();wlRender();}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
 </body>
