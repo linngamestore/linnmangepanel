@@ -3436,7 +3436,7 @@ html body #edit-packages-list .pkg-summary-price-text{text-overflow:clip!importa
             <span id="header-clock-date" hidden>--</span>
         </div>
         <div class="row-center">
-            <span id="hdr-cost-dot" title="Cost updating…" hidden></span>
+            <span id="hdr-upd" role="status" aria-live="polite" hidden><span class="upd-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b id="hdr-upd-txt">Cost Updating</b></span>
             <div id="hdr-batt" title="Battery" hidden><svg viewBox="0 0 24 12" aria-hidden="true"><rect x="0.8" y="0.8" width="19" height="10.4" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.4"/><rect id="hdr-batt-fill" x="2.4" y="2.4" width="0" height="7.2" rx="1.2" fill="currentColor"/><rect x="21" y="3.8" width="2" height="4.4" rx="1" fill="currentColor"/></svg><span id="hdr-batt-pct">--</span><i id="hdr-batt-bolt" hidden>⚡</i></div>
             <div id="hdr-net" title="Network" hidden><span id="hdr-net-type">--</span><b id="hdr-net-ping">--</b></div>
             <div class="conn-status" id="conn-status" title="Connecting">
@@ -4862,14 +4862,14 @@ html body #edit-packages-list .pkg-summary-price-text{text-overflow:clip!importa
                 </div>
                 <label class="u-label">Title</label>
                 <input class="field field-full" type="text" id="notif-title" placeholder="Enter Title">
-                <label class="u-label">Intro</label>
-                <input class="field field-full" type="text" id="notif-intro" placeholder="Enter Short Preview">
+                <label class="u-label">Intro (optional)</label>
+                <input class="field field-full" type="text" id="notif-intro" placeholder="Enter Short Preview (optional)">
                 <label class="u-label">Title - Burmese (optional)</label>
                 <input class="field field-full" type="text" id="notif-title-my" placeholder="မြန်မာလို ခေါင်းစဉ် (မြန်မာ app သုံးသူတွေအတွက်)">
                 <label class="u-label">Intro - Burmese (optional)</label>
                 <input class="field field-full" type="text" id="notif-intro-my" placeholder="မြန်မာလို Preview">
-                <label class="u-label">Details</label>
-                <textarea id="notif-details" placeholder="Enter Announcement Details" rows="5" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--border-glass);background:var(--bg-subtle-2);color:var(--text-primary);border-radius:12px;font-size:14px;margin:6px 0 12px;font-family:inherit;resize:vertical;"></textarea>
+                <label class="u-label">Details (optional)</label>
+                <textarea id="notif-details" placeholder="Enter Announcement Details (optional)" rows="5" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--border-glass);background:var(--bg-subtle-2);color:var(--text-primary);border-radius:12px;font-size:14px;margin:6px 0 12px;font-family:inherit;resize:vertical;"></textarea>
                 <label class="u-label">Image (optional)</label>
                 <input type="file" id="notif-image" accept="image/*" onchange="onNotifImagePick(event)" style="display:none;">
                 <div style="display:flex;gap:8px;margin:0 0 8px;">
@@ -9887,7 +9887,7 @@ window.showPage = function (p) { const r = sp.apply(this, arguments); if (p === 
             const card = document.getElementById('card-' + orderId);
             const chevron = document.getElementById('chevron-' + orderId);
             const isOpen = expandedOrders.has(orderId);
-            if (card) card.classList.toggle('oc-open', isOpen);
+            if (card) { card.classList.toggle('oc-open', isOpen); if (isOpen) { if (card.getAnimations) card.getAnimations().forEach(a => a.cancel()); const __ov = card.querySelector(':scope > .od-overlay'); if (__ov) __ov.classList.add('od-anim'); } }
             if (chevron) chevron.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
         }
         window.toggleOrderCard = toggleOrderCard;
@@ -12149,7 +12149,7 @@ window.showPage = function (p) { const r = sp.apply(this, arguments); if (p === 
             const card = document.getElementById('topup-card-' + topupId);
             const chevron = document.getElementById('topup-chevron-' + topupId);
             const isOpen = expandedTopups.has(topupId);
-            if (card) card.classList.toggle('oc-open', isOpen);
+            if (card) { card.classList.toggle('oc-open', isOpen); if (isOpen) { if (card.getAnimations) card.getAnimations().forEach(a => a.cancel()); const __ov = card.querySelector(':scope > .od-overlay'); if (__ov) __ov.classList.add('od-anim'); } }
             if (chevron) chevron.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
         }
         window.toggleTopupCard = toggleTopupCard;
@@ -14337,6 +14337,7 @@ window.showPage = function (p) { const r = sp.apply(this, arguments); if (p === 
                 (g.g2bulkCode || g.jcplaysProduct || (g.fulfillProvider === 'g2bulk_voucher' && g.g2bulkVoucherCategory)));
             if (!entries.length) { window.showToast('No provider-linked games to update', 'warning'); return; }
             _allCostBusy = true;
+            window.updIndicator && window.updIndicator.set('allcost', 'cost');
             const label = btn ? btn.innerHTML : '';
             if (btn) btn.disabled = true;
             let failed = 0;
@@ -14348,6 +14349,7 @@ window.showPage = function (p) { const r = sp.apply(this, arguments); if (p === 
                 }
             } finally {
                 _allCostBusy = false;
+                window.updIndicator && window.updIndicator.set('allcost', null);
                 if (btn) { btn.disabled = false; btn.innerHTML = label; }
             }
             if (failed) window.showToast('Cost updated, ' + failed + ' game(s) failed', 'warning');
@@ -14367,6 +14369,12 @@ window.showPage = function (p) { const r = sp.apply(this, arguments); if (p === 
                     const mi = document.getElementById('price-margin-pct-input');
                     if (mi && document.activeElement !== mi) mi.value = data.priceMarginPct;
                 }
+                try {
+                    const __r = data.updateRunning;
+                    const __at = data.updateRunningAt && data.updateRunningAt.toMillis ? data.updateRunningAt.toMillis() : 0;
+                    const __fresh = !__at || (Date.now() - __at) < 10 * 60 * 1000;
+                    if (window.updIndicator) window.updIndicator.set('worker', ((__r === 'cost' || __r === 'price') && __fresh) ? __r : null);
+                } catch (e) { /* indicator is cosmetic */ }
                 if (!priceScheduleDirty) {
                     PRICE_SCHEDULE_DRAFT = Array.isArray(data.priceSchedule) ? normalizeCostSchedule(data.priceSchedule) : [];
                     renderPriceSchedule();
@@ -17586,11 +17594,17 @@ window.showPage = function (p) { const r = sp.apply(this, arguments); if (p === 
             const audience = document.getElementById('notif-audience').value;
             const targetUserEl = document.getElementById('notif-target-user');
             const title = titleEl.value.trim();
-            const intro = introEl.value.trim();
-            const details = detailsEl.value.trim();
+            const introRaw = introEl.value.trim();
+            const detailsRaw = detailsEl.value.trim();
             const targetUserId = targetUserEl.value.trim();
 
-            if (!title || !intro || !details) { window.showToast('Please enter a title, intro, and details', 'fail'); return; }
+            // Only the Title is required. Intro / Details are optional; the ones left empty are filled from
+            // what was typed so the push body and the in-app card are never blank (a blank body can stop
+            // the push from reaching customers).
+            if (!title) { window.showToast('Please enter a title', 'fail'); return; }
+            const __snip = (t) => { const one = String(t || '').replace(/\s+/g, ' ').trim(); return one.length > 120 ? one.slice(0, 117) + '...' : one; };
+            const intro = introRaw || __snip(detailsRaw) || title;
+            const details = detailsRaw || introRaw || title;
             if (audience === 'user' && !targetUserId) { window.showToast('Enter the user ID to send to', 'fail'); return; }
 
             const btn = document.getElementById('send-notif-btn');
@@ -17651,7 +17665,9 @@ window.showPage = function (p) { const r = sp.apply(this, arguments); if (p === 
                 if (channel !== 'bot' && !scheduledAt) {
                     try {
                         const idt = await auth.currentUser.getIdToken();
-                        fetch(ADMIN_SYNC_WORKER_URL + '/admin-broadcast-now', { method: 'POST', headers: { 'Authorization': 'Bearer ' + idt, 'Content-Type': 'application/json' }, body: '{}' }).catch(function () { });
+                        fetch(ADMIN_SYNC_WORKER_URL + '/admin-broadcast-now', { method: 'POST', headers: { 'Authorization': 'Bearer ' + idt, 'Content-Type': 'application/json' }, body: '{}' })
+                            .then(function (r) { if (!r.ok) { console.warn('admin-broadcast-now failed', r.status); window.showToast('Saved, but the push trigger failed (' + r.status + ') - the scheduled sweep will send it', 'warning'); } })
+                            .catch(function (e) { console.warn('admin-broadcast-now error', e); });
                     } catch (e) { /* cron will still send it */ }
                 }
                 const tgNote = '';
@@ -29011,6 +29027,7 @@ html body .dialog-box{padding:22px 20px 18px!important}
  document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.tagName==='SELECT'){var s=eligible(e.target);if(s){e.preventDefault();open(s);}}},true);
 
  /* 4) scroll motion: cards rise in from the direction you scroll */
+ return; /* scroll rise-in animation disabled: it re-faded cards in and out on every scroll */
  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  if(!('IntersectionObserver' in window)||!Element.prototype.animate)return;
  var SEL='.user-grid-card,.stat-card,.admin-card,.tx-row,.wtx-row,.tier-row,.package-row,.game-picker-card,.api-doc-card,.details-grid-item,.udp-profile-card,.switch-row,.od-row,.order-card';
@@ -29020,6 +29037,7 @@ html body .dialog-box{padding:22px 20px 18px!important}
   var n=0;
   es.forEach(function(en){
    var el=en.target;
+   if(el.classList.contains('oc-open')||el.classList.contains('editing')){el.__srIn=en.isIntersecting;if(el.getAnimations)el.getAnimations().forEach(function(a){a.cancel();});return;}
    if(!seen.has(el)){seen.add(el);el.__srIn=en.isIntersecting;return;}
    if(en.isIntersecting&&!el.__srIn){
     el.__srIn=true;
@@ -30431,6 +30449,69 @@ html body .od-overlay .od-card .od-value{font-size:13.5px!important;font-weight:
 
   function init(){initPH();hookPage();initDash();wlRender();}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<style id="fix-od-flicker">
+/* intro animation only on a real tap-open, never when the list re-renders under an open sheet */
+html body #orders-container .od-overlay:not(.od-anim),
+html body #topups-container .od-overlay:not(.od-anim),
+html body #orders-container .od-overlay:not(.od-anim) .od-card,
+html body #topups-container .od-overlay:not(.od-anim) .od-card{animation:none!important}
+/* lock page scroll behind the open sheet */
+html:has(.admin-card.oc-open),body:has(.admin-card.oc-open){overflow:hidden!important;overscroll-behavior:none}
+html body .od-overlay .od-card{overscroll-behavior:contain;transform:translateZ(0)}
+</style>
+<style id="upd-wave-v1">
+#hdr-upd{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:var(--surface-strong,#fff);border:1px solid var(--border-glass,rgba(120,130,160,.25));font-size:11px;font-weight:700;line-height:1;color:var(--text-strong,#111);white-space:nowrap;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+#hdr-upd[hidden]{display:none!important}
+#hdr-upd .upd-wave{display:inline-flex;align-items:center;gap:3px;height:16px}
+#hdr-upd .upd-wave i{display:block;width:6px;height:6px;border-radius:50%;animation:updWave 1.1s ease-in-out infinite;will-change:transform}
+#hdr-upd .upd-wave i:nth-child(odd){background:#FACC15}
+#hdr-upd .upd-wave i:nth-child(even){background:#3B82F6}
+#hdr-upd .upd-wave i:nth-child(2){animation-delay:.12s}
+#hdr-upd .upd-wave i:nth-child(3){animation-delay:.24s}
+#hdr-upd .upd-wave i:nth-child(4){animation-delay:.36s}
+#hdr-upd .upd-wave i:nth-child(5){animation-delay:.48s}
+@keyframes updWave{0%,55%,100%{transform:translateY(0);opacity:.75}28%{transform:translateY(-5px);opacity:1}}
+/* make room in the crowded header while the indicator is showing */
+html body.upd-on #hdr-batt,html body.upd-on #hdr-net,html body.upd-on #conn-status .conn-label{display:none!important}
+/* list cards were overlapping: these containers are flex columns with a max-height, so cards (min-height:0) got squeezed
+   to less than their content and the next card painted over them. Cards must keep their natural height. */
+html:root body :is(#topups-container,#orders-container,#payin-container)>*{flex:0 0 auto!important;min-height:min-content!important;height:auto!important}
+html:root body :is(#topups-container,#orders-container,#payin-container)>.admin-card{overflow:hidden!important}
+html:root body :is(#topups-container,#orders-container,#payin-container)>.admin-card.oc-open{overflow:visible!important}
+html:root body :is(#topups-container,#orders-container,#payin-container)>.admin-card .oc-top{min-height:56px;height:auto!important}
+html:root body :is(#topups-container,#orders-container,#payin-container)>.admin-card .oc-info{min-width:0}
+html:root body :is(#topups-container,#orders-container,#payin-container)>.admin-card .oc-meta{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+</style>
+<script id="upd-wave-js">
+(function(){
+ var src={},tm={},el=null,txt=null;
+ function render(){
+  el=el||document.getElementById('hdr-upd');txt=txt||document.getElementById('hdr-upd-txt');
+  if(!el)return;
+  var c=false,p=false,k;
+  for(k in src){if(src[k]==='cost')c=true;else if(src[k]==='price')p=true;}
+  var on=c||p;
+  el.hidden=!on;
+  document.body.classList.toggle('upd-on',on);
+  if(on&&txt)txt.textContent=(c&&p)?'Cost + Price Updating':(p?'Price Updating':'Cost Updating');
+ }
+ /* set(id,'cost'|'price') shows it, set(id,null) clears it; auto-clears after maxMs as a safety net */
+ window.updIndicator={set:function(id,kind,maxMs){
+  clearTimeout(tm[id]);
+  if(kind){src[id]=kind;tm[id]=setTimeout(function(){delete src[id];render();},maxMs||600000);}
+  else delete src[id];
+  render();
+ }};
+ /* "Check Prices" in the game editor disables its button while it runs */
+ function hook(){
+  var b=document.getElementById('pkg-check-prices-btn');
+  if(!b||b.__updWave)return;b.__updWave=1;
+  new MutationObserver(function(){window.updIndicator.set('checkprices',b.disabled?'cost':null,120000);}).observe(b,{attributes:true,attributeFilter:['disabled']});
+ }
+ hook();
+ new MutationObserver(hook).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>
